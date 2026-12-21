@@ -40,13 +40,18 @@ public class CallbackJob extends QuartzJobBean {
       throw new CallbackAlreadyExecutedException(id, entity.getExecutedAt());
     }
 
+    RestClient.RequestBodySpec request = restClient.post()
+        .uri(entity.getDestination());
+
+    if (entity.getContentType() != null
+        && !entity.getContentType().isBlank()
+        && entity.getPayload() != null) {
+      request.contentType(MediaType.parseMediaType(entity.getContentType()));
+      request.body(entity.getPayload());
+    }
+
     try {
-      ResponseEntity<String> response = restClient.post()
-          .uri(entity.getDestination())
-          .contentType(MediaType.parseMediaType(entity.getContentType()))
-          .body(entity.getPayload())
-          .retrieve()
-          .toEntity(String.class);
+      ResponseEntity<String> response = request.retrieve().toEntity(String.class);
       log.info("Callback job {} executed successfully: status={}, body={}",
           id,
           response.getStatusCode(),
