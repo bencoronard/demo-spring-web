@@ -1,8 +1,6 @@
 CREATE SCHEMA quartz;
 
-SET search_path TO quartz;
-
-CREATE TABLE job_details (
+CREATE TABLE quartz.job_details (
   sched_name TEXT NOT NULL,
   job_name TEXT NOT NULL,
   job_group TEXT NOT NULL,
@@ -16,7 +14,7 @@ CREATE TABLE job_details (
   PRIMARY KEY (sched_name, job_name, job_group)
 );
 
-CREATE TABLE triggers (
+CREATE TABLE quartz.triggers (
   sched_name TEXT NOT NULL,
   trigger_name TEXT NOT NULL,
   trigger_group TEXT NOT NULL,
@@ -50,10 +48,10 @@ CREATE TABLE triggers (
   job_data BYTEA NULL,
   PRIMARY KEY (sched_name, trigger_name, trigger_group),
   FOREIGN KEY (sched_name, job_name, job_group)
-    REFERENCES job_details (sched_name, job_name, job_group)
+    REFERENCES quartz.job_details (sched_name, job_name, job_group)
 );
 
-CREATE TABLE simple_triggers (
+CREATE TABLE quartz.simple_triggers (
   sched_name TEXT NOT NULL,
   trigger_name TEXT NOT NULL,
   trigger_group TEXT NOT NULL,
@@ -62,11 +60,11 @@ CREATE TABLE simple_triggers (
   times_triggered BIGINT NOT NULL,
   PRIMARY KEY (sched_name, trigger_name, trigger_group),
   FOREIGN KEY (sched_name, trigger_name, trigger_group)
-    REFERENCES triggers (sched_name, trigger_name, trigger_group)
+    REFERENCES quartz.triggers (sched_name, trigger_name, trigger_group)
     ON DELETE CASCADE
 );
 
-CREATE TABLE simprop_triggers (
+CREATE TABLE quartz.simprop_triggers (
   sched_name TEXT NOT NULL,
   trigger_name TEXT NOT NULL,
   trigger_group TEXT NOT NULL,
@@ -84,11 +82,11 @@ CREATE TABLE simprop_triggers (
   time_zone_id TEXT NULL,
   PRIMARY KEY (sched_name, trigger_name, trigger_group),
   FOREIGN KEY (sched_name, trigger_name, trigger_group)
-    REFERENCES triggers (sched_name, trigger_name, trigger_group)
+    REFERENCES quartz.triggers (sched_name, trigger_name, trigger_group)
     ON DELETE CASCADE
 );
 
-CREATE TABLE cron_triggers (
+CREATE TABLE quartz.cron_triggers (
   sched_name TEXT NOT NULL,
   trigger_name TEXT NOT NULL,
   trigger_group TEXT NOT NULL,
@@ -96,29 +94,29 @@ CREATE TABLE cron_triggers (
   time_zone_id TEXT,
   PRIMARY KEY (sched_name, trigger_name, trigger_group),
   FOREIGN KEY (sched_name, trigger_name, trigger_group)
-    REFERENCES triggers (sched_name, trigger_name, trigger_group)
+    REFERENCES quartz.triggers (sched_name, trigger_name, trigger_group)
     ON DELETE CASCADE
 );
 
-CREATE TABLE blob_triggers (
+CREATE TABLE quartz.blob_triggers (
   sched_name TEXT NOT NULL,
   trigger_name TEXT NOT NULL,
   trigger_group TEXT NOT NULL,
   blob_data BYTEA NULL,
   PRIMARY KEY (sched_name, trigger_name, trigger_group),
   FOREIGN KEY (sched_name, trigger_name, trigger_group)
-    REFERENCES triggers (sched_name, trigger_name, trigger_group)
+    REFERENCES quartz.triggers (sched_name, trigger_name, trigger_group)
     ON DELETE CASCADE
 );
 
-CREATE TABLE calendars (
+CREATE TABLE quartz.calendars (
   sched_name TEXT NOT NULL,
   calendar_name TEXT NOT NULL,
   calendar BYTEA NOT NULL,
   PRIMARY KEY (sched_name, calendar_name)
 );
 
-CREATE TABLE paused_trigger_grps (
+CREATE TABLE quartz.paused_trigger_grps (
   sched_name TEXT NOT NULL,
   trigger_group TEXT NOT NULL,
   pause_reason VARCHAR(250) NULL,
@@ -127,7 +125,7 @@ CREATE TABLE paused_trigger_grps (
   PRIMARY KEY (sched_name, trigger_group)
 );
 
-CREATE TABLE paused_job_grps (
+CREATE TABLE quartz.paused_job_grps (
   sched_name TEXT NOT NULL,
   job_group TEXT NOT NULL,
   pause_reason VARCHAR(250) NULL,
@@ -136,7 +134,7 @@ CREATE TABLE paused_job_grps (
   PRIMARY KEY (sched_name, job_group)
 );
 
-CREATE TABLE fired_triggers (
+CREATE TABLE quartz.fired_triggers (
   sched_name TEXT NOT NULL,
   entry_id TEXT NOT NULL,
   trigger_name TEXT NOT NULL,
@@ -157,7 +155,7 @@ CREATE TABLE fired_triggers (
   PRIMARY KEY (sched_name, entry_id)
 );
 
-CREATE TABLE scheduler_state (
+CREATE TABLE quartz.scheduler_state (
   sched_name TEXT NOT NULL,
   instance_name TEXT NOT NULL,
   last_checkin_time BIGINT NOT NULL,
@@ -166,13 +164,13 @@ CREATE TABLE scheduler_state (
   PRIMARY KEY (sched_name, instance_name)
 );
 
-CREATE TABLE locks (
+CREATE TABLE quartz.locks (
   sched_name TEXT NOT NULL,
   lock_name TEXT NOT NULL,
   PRIMARY KEY (sched_name, lock_name)
 );
 
-CREATE TABLE execution_history (
+CREATE TABLE quartz.execution_history (
   sched_name TEXT NOT NULL,
   entry_id TEXT NOT NULL,
   instance_name TEXT NOT NULL,
@@ -197,7 +195,7 @@ CREATE TABLE execution_history (
   PRIMARY KEY (sched_name, entry_id)
 );
 
-CREATE TABLE misfire_history (
+CREATE TABLE quartz.misfire_history (
   sched_name TEXT NOT NULL,
   entry_id TEXT NOT NULL,
   instance_name TEXT NOT NULL,
@@ -211,7 +209,7 @@ CREATE TABLE misfire_history (
   PRIMARY KEY (sched_name, entry_id)
 );
 
-CREATE TABLE job_status (
+CREATE TABLE quartz.job_status (
   sched_name TEXT NOT NULL,
   job_group TEXT NOT NULL,
   job_name TEXT NOT NULL,
@@ -231,18 +229,18 @@ CREATE TABLE job_status (
   PRIMARY KEY (sched_name, job_group, job_name)
 );
 
-CREATE INDEX idx_j_g_n ON job_details (sched_name, job_group, job_name);
-CREATE INDEX idx_t_j ON triggers (sched_name, job_name, job_group);
-CREATE INDEX idx_t_c ON triggers (sched_name, calendar_name);
-CREATE INDEX idx_t_g_n ON triggers (sched_name, trigger_group, trigger_name);
-CREATE INDEX idx_t_nft_st ON triggers (sched_name, trigger_state, next_fire_time asc, priority desc, misfire_instr);
-CREATE INDEX idx_ft_inst_job_req_rcvry ON fired_triggers (sched_name, instance_name, requests_recovery);
-CREATE INDEX idx_ft_j_g ON fired_triggers (sched_name, job_name, job_group);
-CREATE INDEX idx_ft_t_g ON fired_triggers (sched_name, trigger_name, trigger_group);
-CREATE INDEX idx_eh_fired_time ON execution_history (sched_name, fired_time);
-CREATE INDEX idx_eh_inst ON execution_history (sched_name, instance_name);
-CREATE INDEX idx_eh_job_time ON execution_history (sched_name, job_group, job_name, fired_time);
-CREATE INDEX idx_eh_fire_inst ON execution_history (sched_name, fire_instance_id);
-CREATE INDEX idx_eh_trig_time ON execution_history (sched_name, trigger_group, trigger_name, fired_time);
-CREATE INDEX idx_mh_misfire_time ON misfire_history (sched_name, misfire_time);
-CREATE INDEX idx_mh_inst ON misfire_history (sched_name, instance_name);
+CREATE INDEX idx_j_g_n ON quartz.job_details (sched_name, job_group, job_name);
+CREATE INDEX idx_t_j ON quartz.triggers (sched_name, job_name, job_group);
+CREATE INDEX idx_t_c ON quartz.triggers (sched_name, calendar_name);
+CREATE INDEX idx_t_g_n ON quartz.triggers (sched_name, trigger_group, trigger_name);
+CREATE INDEX idx_t_nft_st ON quartz.triggers (sched_name, trigger_state, next_fire_time ASC, priority DESC, misfire_instr);
+CREATE INDEX idx_ft_inst_job_req_rcvry ON quartz.fired_triggers (sched_name, instance_name, requests_recovery);
+CREATE INDEX idx_ft_j_g ON quartz.fired_triggers (sched_name, job_name, job_group);
+CREATE INDEX idx_ft_t_g ON quartz.fired_triggers (sched_name, trigger_name, trigger_group);
+CREATE INDEX idx_eh_fired_time ON quartz.execution_history (sched_name, fired_time);
+CREATE INDEX idx_eh_inst ON quartz.execution_history (sched_name, instance_name);
+CREATE INDEX idx_eh_job_time ON quartz.execution_history (sched_name, job_group, job_name, fired_time);
+CREATE INDEX idx_eh_fire_inst ON quartz.execution_history (sched_name, fire_instance_id);
+CREATE INDEX idx_eh_trig_time ON quartz.execution_history (sched_name, trigger_group, trigger_name, fired_time);
+CREATE INDEX idx_mh_misfire_time ON quartz.misfire_history (sched_name, misfire_time);
+CREATE INDEX idx_mh_inst ON quartz.misfire_history (sched_name, instance_name);

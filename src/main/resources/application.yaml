@@ -64,6 +64,10 @@ audit:
     exclude:
       - /actuator
 
+callback:
+  cache:
+    max-age: "${CALLBACK_CACHE_MAX_AGE_SEC}s"
+
 ---
 spring:
   config:
@@ -86,9 +90,3 @@ spring:
     url: jdbc:h2:mem:localdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;
     username: sa
     password:
-  quartz:
-    properties:
-      org:
-        quartz:
-          jobStore:
-            tablePrefix: public.
