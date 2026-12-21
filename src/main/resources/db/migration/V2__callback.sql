@@ -9,6 +9,6 @@ CREATE TABLE callback.callbacks (
   to_execute_at TIMESTAMP WITH TIME ZONE NOT NULL,
   executed_at TIMESTAMP WITH TIME ZONE,
   destination VARCHAR(2048) NOT NULL,
-  content_type VARCHAR(255) NOT NULL,
+  content_type VARCHAR(255),
   payload BYTEA
 );
