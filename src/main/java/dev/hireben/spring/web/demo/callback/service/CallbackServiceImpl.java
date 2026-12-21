@@ -42,6 +42,7 @@ class CallbackServiceImpl implements CallbackService {
   @Transactional
   public void update(Callback callback) {
     jobRepository.deleteById(callback.getId());
+    jobRepository.save(callback);
     callbackRepository.save(callback);
   }
 
