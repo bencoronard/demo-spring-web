@@ -62,6 +62,8 @@ class CallbackController {
     }
 
     CallbackDTO.CallbackDTOBuilder builder = CallbackDTO.builder()
+        .id(existing.getId())
+        .version(existing.getVersion())
         .createdAt(existing.getCreatedAt())
         .updatedAt(existing.getUpdatedAt())
         .toExecuteAt(existing.getToExecuteAt())
@@ -90,6 +92,8 @@ class CallbackController {
     Slice<Callback> callbacks = service.list(pageable);
 
     return ResponseEntity.ok(callbacks.map(entity -> CallbackDTO.builder()
+        .id(entity.getId())
+        .version(entity.getVersion())
         .createdAt(entity.getCreatedAt())
         .updatedAt(entity.getUpdatedAt())
         .toExecuteAt(entity.getToExecuteAt())

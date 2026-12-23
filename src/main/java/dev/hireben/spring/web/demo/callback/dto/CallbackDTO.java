@@ -15,6 +15,8 @@ import lombok.Builder;
 @Builder
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public record CallbackDTO(
+    Long id,
+    Long version,
     Instant createdAt,
     Instant updatedAt,
     @NotNull @Future Instant toExecuteAt,
